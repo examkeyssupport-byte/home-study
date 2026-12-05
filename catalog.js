@@ -31,6 +31,12 @@ window.KIDS = [
       { id: 'e7', name: 'English', icon: '🔤', units: [] },
     ],
   },
-  // 12-05: «بستان الحروف» (web export of D:\Qiraa-App in mariam/); it writes ks-wallet-mariam + ks-events itself
-  { id: 'mariam', name: 'مريم', grade: 'بستان الحروف', color: '#E91E8C', icon: '🌷', link: 'mariam/index.html', subjects: [] },
+  // 12-05: Mariam = lessons in the platform (TV remote). Lessons mr-NN made by tools/gen-mariam.cjs from the Qiraa content
+  // (every question is a voiced ask step; L.kids). The old touch app stays in mariam/ but is not linked.
+  {
+    id: 'mariam', name: 'مريم', grade: 'بستان الحروف', color: '#E91E8C', icon: '🌷', girl: true,
+    subjects: [
+      { id: 'mr', name: 'الحروف', icon: '🔤', noTests: true, units: [] }, // units = units/mr.js
+    ],
+  },
 ];

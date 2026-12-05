@@ -55,6 +55,7 @@ table.pv.gr tr.ln{opacity:0;transform:none;transition:opacity .5s}table.pv.gr tr
 .sv.split{flex-direction:row;gap:4%}.sv.split img.pic{max-width:52%;max-height:80%}.sv.split .side{flex:1;text-align:right}.sv.split .ln{font-size:1.25em}
 .sv.ask .aq{font-size:1.5em;font-weight:700;margin:.6em 0}.sv.ask .aopts{display:grid;grid-template-columns:1fr 1fr;gap:.5em;width:85%}
 .sv.ask .aopt{background:#1B4F9C;color:#fff;font-size:1.15em;text-align:center;padding:.45em}.sv.ask .aopt:disabled{opacity:.6}
+.gl{display:inline-block;font-size:3.2em;line-height:1.1;font-weight:700;color:#1B4F9C}.sv.ask .aopts.kid{grid-template-columns:repeat(3,1fr);width:80%}.sv.ask .aopts.kid .aopt{background:#FDF2F8;color:#1B4F9C;border:.12em solid #E91E8C;padding:.1em}.sv.ask .aopts.kid .gl{font-size:2.6em;color:inherit}.sv.ask .aopts.kid .aopt:focus{background:#E91E8C;color:#fff}.sv.ask .aopts.kid .aopt.right{color:#fff;background:#1E7A47;border-color:#1E7A47;opacity:1}.sv.ask .aopts.kid .aopt.wrong{color:#fff;background:#A93226;border-color:#A93226;opacity:1}
 .sv.ask .aopt.right{background:#1E7A47;opacity:1}.sv.ask .aopt.wrong{background:#A93226;opacity:1}.sv.ask .afb{font-size:1.2em;margin-top:.5em;min-height:1.5em;font-weight:600}
 .sv .ln.cur{color:#0B3D91}
 .sv.withpic{flex-direction:row;gap:3%;align-items:center}
@@ -205,7 +206,7 @@ function home() {
   app.innerHTML = `<h1>أهلاً يا أبطال 👋</h1><p class="mute">مين اللي هيذاكر دلوقتي؟</p>
   <div class="grid">${KIDS.map((k) => k.link
     ? `<a class="card" href="${k.link}" style="border-inline-start:.5em solid ${k.color};text-decoration:none;color:inherit"><span class="big">${k.icon || '🎒'}</span><b>${k.name}</b><span class="mute">${k.grade} · 💰 ${ar(riyals(wallet(k.id).unpaid))} ريال</span></a>`
-    : `<button class="card" data-k="${k.id}" style="border-inline-start:.5em solid ${k.color}"><span class="big">🎒</span><b>${k.name}</b><span class="mute">${k.grade}</span></button>`).join('')}
+    : `<button class="card" data-k="${k.id}" style="border-inline-start:.5em solid ${k.color}"><span class="big">${k.icon || '🎒'}</span><b>${k.name}</b><span class="mute">${k.grade}</span></button>`).join('')}
   <button class="card" id="rep"><span class="big">📊</span><b>تقرير بابا</b><span class="mute">مين ذاكر إيه</span></button></div>`;
   app.querySelectorAll('[data-k]').forEach((b) => (b.onclick = () => go(`kid/${b.dataset.k}`)));
   $('#rep').onclick = () => go('report');
@@ -233,7 +234,7 @@ async function subjScreen(kid, sid) {
   const roundDone = roundInfo(kid).done.has(sid);
   app.innerHTML = `<div class="top"><h1>${s.icon} ${s.name}</h1><button class="btn" id="back">رجوع ↩</button></div>
   ${s.units.length ? '' : '<p class="mute">الدروس هتنزل هنا قريب إن شاء الله.</p>'}
-  <div class="row" style="margin-bottom:.6em"><button class="btn rev" id="tests">📝 اختبارات ${s.name} (كل الفصول)</button>${nWrong ? `<button class="btn rev" data-r="wrong">🔁 راجع أخطائي (${ar(nWrong)})</button>` : ''}</div>
+  <div class="row" style="margin-bottom:.6em">${s.noTests ? '' : `<button class="btn rev" id="tests">📝 اختبارات ${s.name} (كل الفصول)</button>`}${nWrong ? `<button class="btn rev" data-r="wrong">🔁 راجع أخطائي (${ar(nWrong)})</button>` : ''}</div>
   ${s.units.map((u, ui) => `<h2>${ar(u.name)}</h2>${u.lessons.map((id) => { const L = LESSONS[id]; if (!L) return ''; const st = lessonStats(kid, id);
     const w = st.watched == null ? '' : `<span class="tag ${st.watched >= 90 ? 'ok' : 'mid'}">شاهد ${ar(st.watched)}٪</span>`;
     const b = st.best == null ? '' : `<span class="tag ${st.best >= 80 ? 'ok' : st.best >= 50 ? 'mid' : 'bad'}">الاختبار ${ar(st.best)}٪</span>`;
@@ -242,7 +243,7 @@ async function subjScreen(kid, sid) {
   $('#back').onclick = () => go(`kid/${kid}`);
   app.querySelectorAll('[data-l]').forEach((b) => (b.onclick = () => go(`lesson/${kid}/${b.dataset.l}`)));
   app.querySelectorAll('[data-r]').forEach((b) => (b.onclick = () => go(`rev/${kid}/${sid}/${b.dataset.r}`)));
-  $('#tests').onclick = () => go(`tests/${kid}/${sid}`);
+  if ($('#tests')) $('#tests').onclick = () => go(`tests/${kid}/${sid}`);
   focusFirst('[data-l]');
 }
 
@@ -449,7 +450,7 @@ function renderShow0(sh) {
     const cells = d.map((c, i) => `<td class="${sh.hi != null && i - firstDigit === sh.hi ? 'hi' : ''}"><span>${c === ' ' ? '' : ar(c)}</span></td>`).join('');
     return `<div class="sv"><table class="pv n${sh.groups.length}"><tr>${head1}</tr><tr>${head2}</tr><tr>${cells}</tr></table>${sh.caption ? `<div class="cap">${ar(sh.caption)}</div>` : ''}</div>`;
   }
-  if (sh.type === 'ask') return `<div class="sv ask"><div class="head">🤔 ${ar(sh.head || 'فكّر معايا')}</div><div class="aq">${ar(sh.q)}</div><div class="aopts">${sh.o.map((o, k) => `<button class="btn aopt" data-ak="${k}">${ar(o)}</button>`).join('')}</div><div class="afb"></div></div>`;
+  if (sh.type === 'ask') return `<div class="sv ask"><div class="head">🤔 ${ar(sh.head || 'فكّر معايا')}</div><div class="aq">${ar(sh.q)}</div><div class="aopts${sh.o.some((o) => /class="gl"/.test(o)) ? ' kid' : ''}">${sh.o.map((o, k) => `<button class="btn aopt" data-ak="${k}">${ar(o)}</button>`).join('')}</div><div class="afb"></div></div>`;
   if (sh.type === 'grid') {
     const head = sh.head ? `<tr>${sh.head.map((h) => `<th class="g g1">${ar(h)}</th>`).join('')}</tr>` : '';
     const rows = sh.rows.map((r) => `<tr class="ln">${r.map((c) => `<td class="gc">${ar(c)}</td>`).join('')}</tr>`).join('');
@@ -549,6 +550,12 @@ async function lessonScreen(kid, id) {
       // owner 11-21: re-watching (to the end, no skipping = ≥95% heard) a lesson he has mistakes in → +2 ⭐ (once per 3 days per lesson)
       const cov = P.heard.reduce((a, x, i) => a + Math.min(x, P.durs[i] || 0), 0) / (P.total || 1);
       if (cov >= 0.95 && wrongList(kid).some((k) => k.startsWith(`${id}#`)) && giveStars(kid, 2, `rewatch:${id}`)) popStar('🎬 راجعت الدرس اللي غلطت فيه: +٢ ⭐');
+      if (L.kids) { // no written quiz: finishing the lesson with every question answered → +5 ⭐
+        const nAsk = L.steps.filter((s) => s.show.type === 'ask').length;
+        if (P.asked >= nAsk && giveStars(kid, 5, `done:${id}`)) party('🌟 خلّصتي الدرس!', `جاوبتي ${ar(P.askOk)} صح من ${ar(nAsk)} — وخدتي ٥ نجوم هدية`);
+        stage.insertAdjacentHTML('beforeend', `<div class="overlay"><div class="row"><button class="btn" id="again">🔁 أعيدي الدرس</button><button class="btn" id="bkl">📚 الدروس</button></div></div>`);
+        $('#again').onclick = () => { P.answered = {}; P.asked = 0; P.askOk = 0; show(0); }; $('#bkl').onclick = () => go(`subj/${kid}/${subjectOf(kid, id)}`); focusFirst('#bkl'); return;
+      }
       stage.insertAdjacentHTML('beforeend', `<div class="overlay"><div class="row"><button class="btn" id="goquiz">📝 يلا على الاختبار</button><button class="btn" id="again">🔁 أعد الدرس</button></div></div>`);
       $('#goquiz').onclick = () => go(`quiz/${kid}/${id}`); $('#again').onclick = () => show(0); focusFirst('#goquiz'); }
   };
@@ -558,7 +565,10 @@ async function lessonScreen(kid, id) {
       const k = +b.dataset.ak; btns.forEach((x) => (x.disabled = true));
       btns[sh.a].classList.add('right'); const ok = k === sh.a; if (!ok) b.classList.add('wrong');
       P.answered[P.step] = true; P.asked++; if (ok) P.askOk++;
-      $('.afb', stage).innerHTML = ok ? '✅ برافو عليك!' : `❌ الإجابة الصح: ${ar(sh.o[sh.a])}`;
+      // 12-05 kids lessons (Mariam): every question is an ask step → a right answer pays 1 ⭐ (same 3-day rule)
+      if (L.kids && ok) { chime(false); if (giveStars(kid, 1, `${id}@${P.step}`)) popStar('⭐ +١'); }
+      const girl = (kidOf(kid) || {}).girl;
+      $('.afb', stage).innerHTML = ok ? (girl ? '✅ برافو عليكي!' : '✅ برافو عليك!') : `❌ الإجابة الصح: ${ar(sh.o[sh.a])}`;
       setTimeout(() => { if (P && P.step < L.steps.length - 1) show(P.step + 1); }, ok ? 1800 : 3200);
     }));
     focusFirst('.aopt');
@@ -571,6 +581,7 @@ async function lessonScreen(kid, id) {
     show(Math.min(L.steps.length - 1, P.step + 1));
   };
   $('#toquiz').onclick = () => go(`quiz/${kid}/${id}`);
+  if (L.kids) $('#toquiz').remove();
   show(0); focusFirst('#play');
 }
 // lesson screen: stage = biggest 16:9 box that fits with the title + bar + buttons, no scrolling
