@@ -203,7 +203,9 @@ const go = (h) => { location.hash = h; };
 function home() {
   stopPlayer(); onBack = null;
   app.innerHTML = `<h1>أهلاً يا أبطال 👋</h1><p class="mute">مين اللي هيذاكر دلوقتي؟</p>
-  <div class="grid">${KIDS.map((k) => `<button class="card" data-k="${k.id}" style="border-inline-start:.5em solid ${k.color}"><span class="big">🎒</span><b>${k.name}</b><span class="mute">${k.grade}</span></button>`).join('')}
+  <div class="grid">${KIDS.map((k) => k.link
+    ? `<a class="card" href="${k.link}" style="border-inline-start:.5em solid ${k.color};text-decoration:none;color:inherit"><span class="big">${k.icon || '🎒'}</span><b>${k.name}</b><span class="mute">${k.grade} · 💰 ${ar(riyals(wallet(k.id).unpaid))} ريال</span></a>`
+    : `<button class="card" data-k="${k.id}" style="border-inline-start:.5em solid ${k.color}"><span class="big">🎒</span><b>${k.name}</b><span class="mute">${k.grade}</span></button>`).join('')}
   <button class="card" id="rep"><span class="big">📊</span><b>تقرير بابا</b><span class="mute">مين ذاكر إيه</span></button></div>`;
   app.querySelectorAll('[data-k]').forEach((b) => (b.onclick = () => go(`kid/${b.dataset.k}`)));
   $('#rep').onclick = () => go('report');

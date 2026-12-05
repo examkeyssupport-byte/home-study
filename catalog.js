@@ -31,4 +31,6 @@ window.KIDS = [
       { id: 'e7', name: 'English', icon: '🔤', units: [] },
     ],
   },
+  // 12-05: «بستان الحروف» (web export of D:\Qiraa-App in mariam/); it writes ks-wallet-mariam + ks-events itself
+  { id: 'mariam', name: 'مريم', grade: 'بستان الحروف', color: '#E91E8C', icon: '🌷', link: 'mariam/index.html', subjects: [] },
 ];
