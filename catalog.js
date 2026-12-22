@@ -39,4 +39,4 @@ window.KIDS = [
       { id: 'mr', name: 'الحروف', icon: '🔤', noTests: true, units: [] }, // units = units/mr.js
     ],
   },
-];
+].filter((k) => k.id !== 'mariam'); // 12-22 owner: hide Mariam for now (files stay) → remove this filter to bring her back
