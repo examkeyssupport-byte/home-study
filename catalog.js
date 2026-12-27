@@ -8,13 +8,13 @@ window.KIDS = [
   {
     id: 'omar', name: 'عمر', grade: 'الصف الخامس الابتدائي', color: '#2F80ED',
     subjects: [
-      { id: 'm5', name: 'الرياضيات', icon: '➗', units: [
+      { id: 'm5', name: 'الرياضيات', icon: '➗', exam: '2027-01-03', units: [
         { name: 'الفصل ١: القيمة المنزلية', lessons: ['m5-1-1'] },
       ] },
-      { id: 's5', name: 'العلوم', icon: '🔬', units: [] },
-      { id: 'a5', name: 'لغتي الجميلة', icon: '📖', units: [] },
+      { id: 's5', name: 'العلوم', icon: '🔬', only: true, exam: '2026-12-31', units: [] } /* only = just the teacher's questions (finals/s5.js); exam = school timetable 12-27 */,
+      { id: 'a5', name: 'لغتي الجميلة', icon: '📖', exam: '2027-01-04', units: [] },
       { id: 'so5', name: 'الدراسات الاجتماعية', icon: '🌍', units: [] },
-      { id: 'e5', name: 'English', icon: '🔤', units: [] },
+      { id: 'e5', name: 'English', icon: '🔤', only: true, exam: '2027-01-05', units: [] },
       { id: 'i5', name: 'الدراسات الإسلامية', icon: '🕌', units: [] },
       { id: 'd5', name: 'المهارات الرقمية', icon: '💻', units: [] },
     ],
